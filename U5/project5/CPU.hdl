@@ -1,0 +1,78 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/5/CPU.hdl
+/**
+ * The Hack Central Processing unit (CPU).
+ * Parses the binary code in the instruction input and executes it according to the
+ * Hack machine language specification. In the case of a C-instruction, computes the
+ * function specified by the instruction. If the instruction specifies to read a memory
+ * value, the inM input is expected to contain this value. If the instruction specifies
+ * to write a value to the memory, sets the outM output to this value, sets the addressM
+ * output to the target address, and asserts the writeM output (when writeM = 0, any
+ * value may appear in outM).
+ * If the reset input is 0, computes the address of the next instruction and sets the
+ * pc output to that value. If the reset input is 1, sets pc to 0.
+ * Note: The outM and writeM outputs are combinational: they are affected by the
+ * instruction's execution during the current cycle. The addressM and pc outputs are
+ * clocked: although they are affected by the instruction's execution, they commit to
+ * their new values only in the next cycle.
+ */
+CHIP CPU {
+
+    IN  inM[16],         // M value input  (M = contents of RAM[A])
+        instruction[16], // Instruction for execution
+        reset;           // Signals whether to re-start the current
+                         // program (reset==1) or continue executing
+                         // the current program (reset==0).
+
+    OUT outM[16],        // M value output
+        writeM,          // Write to M? 
+        addressM[15],    // Address in data memory (of M)
+        pc[15];          // address of next instruction
+
+    PARTS:
+	// Replace this comment with your code.
+
+    // 根据指令类型输出部分控制位 C指令则输出
+    // dest位
+    And(a=instruction[15] ,b=instruction[5] ,out=d1 );
+    And(a=instruction[15] ,b=instruction[4] ,out=d2 );
+    And(a=instruction[15] ,b=instruction[3] ,out=d3,out=writeM);
+    // jump位
+    And(a=instruction[15] ,b=instruction[2] ,out=j1 );
+    And(a=instruction[15] ,b=instruction[1] ,out=j2 );
+    And(a=instruction[15] ,b=instruction[0] ,out=j3 );
+
+    // A寄存器
+    Not(in=instruction[15], out=isAins);
+    Mux16(a=ALUout, b=instruction, sel=isAins, out=in2A);
+    Or(a=isAins, b=d1, out=loadA);
+    ARegister(in=in2A, load=loadA, out=Aout, out[0..14]=addressM);
+
+    // D寄存器
+    DRegister(in=ALUout, load=d2, out=Dout);
+
+    //ALU
+    Mux16(a=Aout, b=inM, sel=instruction[12], out=in2ALU);
+    ALU(x=Dout, y=in2ALU, zx=instruction[11] 
+            ,nx=instruction[10] ,zy=instruction[9] 
+            ,ny=instruction[8] ,f=instruction[7] 
+            ,no=instruction[6] ,out=ALUout 
+            ,out=outM,zr=zr ,ng=ng );
+    
+    //PC
+    // != 0 | >=0
+    Not(in=zr, out=notzr);
+    Not(in=ng, out=notng);
+    // 判断跳转条件
+    And(a=ng, b=j1, out=LT);
+    And(a=zr, b=j2, out=EQ);
+    And(a=notzr, b=notng, out=temp);
+    And(a=temp, b=j3, out=GT);
+    // 集成条件
+    Or(a=LT, b=EQ, out=tp);
+    Or(a=tp, b=GT, out=allCond);
+    
+    PC(in=Aout, load=allCond, inc=true, reset=reset, out[0..14]=pc);
+}
