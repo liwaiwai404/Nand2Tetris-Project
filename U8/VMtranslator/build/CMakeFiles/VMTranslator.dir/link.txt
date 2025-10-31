@@ -1,0 +1,1 @@
+/usr/bin/c++ CMakeFiles/VMTranslator.dir/src/CodeWriter.cpp.o CMakeFiles/VMTranslator.dir/src/Main.cpp.o CMakeFiles/VMTranslator.dir/src/Parser.cpp.o CMakeFiles/VMTranslator.dir/src/Utils.cpp.o -o /mnt/d/CS_Learn/Course/Nand2Tetris/U8/VMtranslator/VMTranslator 

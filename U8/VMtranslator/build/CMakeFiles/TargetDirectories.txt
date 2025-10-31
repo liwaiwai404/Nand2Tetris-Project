@@ -1,0 +1,3 @@
+/mnt/d/CS_Learn/Course/Nand2Tetris/U8/VMtranslator/build/CMakeFiles/VMTranslator.dir
+/mnt/d/CS_Learn/Course/Nand2Tetris/U8/VMtranslator/build/CMakeFiles/edit_cache.dir
+/mnt/d/CS_Learn/Course/Nand2Tetris/U8/VMtranslator/build/CMakeFiles/rebuild_cache.dir
