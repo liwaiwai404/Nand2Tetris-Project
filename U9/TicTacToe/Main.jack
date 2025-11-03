@@ -1,0 +1,71 @@
+class Main 
+{
+    function void main() 
+    {
+        var Board board;
+        var int row, col;
+        var int turn;   // 1 = X, 2 = O
+        var boolean gameOver;
+        var char key;
+
+        let board = Board.new(150, 30);
+        do Screen.clearScreen();
+        do board.draw();
+
+        let turn = 1; // X先手
+        let gameOver = false;
+
+        // 主循环
+        while (~gameOver) {
+            do Output.moveCursor(0, 0);
+            if (turn = 1) {
+                do Output.printString("Player X turn. Press keys 1-9 to play:");
+            } else {
+                do Output.printString("Player O turn. Press keys 1-9 to play:");
+            }
+
+            let key = Keyboard.readChar();
+
+            // 按键1-9对应格子
+            if ((key > 48) & (key < 58)) 
+            { // ASCII '1'~'9'
+                let row = ((key - 49) / 3);
+                let col = ((key - 49) - (row * 3));
+
+                if (board.getPiece(row, col) = 0) {
+                    do board.setPiece(row, col, turn);
+                    do board.draw();
+
+                    if (board.checkWin()) {
+                        do Output.moveCursor(23, 0);
+                        if (turn = 1) {
+                            do Output.printString("Player X wins!");
+                        } else {
+                            do Output.printString("Player O wins!");
+                        }
+                        let gameOver = true;
+                    } else {
+                        if (board.isFull()) {
+                            do Output.moveCursor(23, 0);
+                            do Output.printString("It's a draw!");
+                            let gameOver = true;
+                        } else {
+                            if (turn = 1) {
+                                let turn = 2;
+                            } else {
+                                let turn = 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 结束等待
+        do Output.moveCursor(24, 0);
+        do Output.printString("Press any key to exit...");
+        let key = Keyboard.readChar();
+        do Screen.clearScreen();
+        return;
+    }
+}

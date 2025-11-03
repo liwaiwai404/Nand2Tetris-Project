@@ -1,0 +1,146 @@
+class Board {
+    field Array state;      // 记录每个格子的棋子状态：0=空, 1=X, 2=O
+    field int pos_x;        // 棋盘左上角X坐标
+    field int pos_y;        // 棋盘左上角Y坐标
+
+    /** 构造函数：初始化棋盘状态与位置 */
+    constructor Board new(int x, int y) {
+        let pos_x = x;
+        let pos_y = y;
+        let state = Array.new(9);   // 3x3 棋盘
+        do clear();
+        return this;
+    }
+
+    /** 清空棋盘状态 */
+    method void clear() {
+        var int i;
+        let i = 0;
+        while (i < 9) {
+            let state[i] = 0;
+            let i = i + 1;
+        }
+        return;
+    }
+
+    /** 绘制棋盘边框 */
+    method void drawGrid() {
+        // 外框：210 x 210
+        do Screen.setColor(true);
+        do Screen.drawRectangle(pos_x, pos_y, pos_x + 209, pos_y + 209);
+
+        // 内框
+        do Screen.setColor(false);
+        do Screen.drawRectangle(pos_x + 10, pos_y + 10, pos_x + 199, pos_y + 199);
+
+        // 网格线
+        do Screen.setColor(true);
+        do Screen.drawLine(pos_x + 10 + 66, pos_y + 10, pos_x + 10 + 66, pos_y + 209 - 10);
+        do Screen.drawLine(pos_x + 10 + 132, pos_y + 10, pos_x + 10 + 132, pos_y + 209 - 10);
+        do Screen.drawLine(pos_x + 10, pos_y + 10 + 66, pos_x + 209 - 10, pos_y + 10 + 66);
+        do Screen.drawLine(pos_x + 10, pos_y + 10 + 132, pos_x + 209 - 10, pos_y + 10 + 132);
+        return;
+    }
+
+    /** 绘制当前棋盘状态（调用 Piece 类） */
+    method void drawState() {
+        var int row, col, i;
+        var Piece piece;
+        let row = 0;
+        while (row < 3) {
+            let col = 0;
+            while (col < 3) {
+                let i = col + (row * 3);
+                if (~(state[i] = 0)) {
+                    let piece = Piece.new(state[i], row, col, this);
+                    do piece.draw();
+                }
+                let col = col + 1;
+            }
+            let row = row + 1;
+        }
+        return;
+    }
+
+    /** 绘制整个棋盘（网格 + 棋子） */
+    method void draw() {
+        do drawGrid();
+        do drawState();
+        return;
+    }
+
+    /** 设置某格的棋子状态（X=1, O=2） */
+    method void setPiece(int row, int col, int value) {
+        let state[row * 3 + col] = value;
+        return;
+    }
+
+    /** 获取某格状态 */
+    method int getPiece(int row, int col) {
+        return state[row * 3 + col];
+    }
+
+    // 检查是否有人赢（或平局）
+    method int checkWin() {
+        var int i;
+
+        // 三行
+        let i = 0;
+        while (i < 3) {
+            if ((state[i*3] > 0) & (state[i*3] = state[i*3+1]) & (state[i*3+1] = state[i*3+2])) {
+                return state[i*3];
+            }
+            let i = i + 1;
+        }
+
+        // 三列
+        let i = 0;
+        while (i < 3) {
+            if ((state[i] > 0) & (state[i] = state[i+3]) & (state[i+3] = state[i+6])) {
+                return state[i];
+            }
+            let i = i + 1;
+        }
+
+        // 对角线
+        if ((state[0] > 0) & (state[0] = state[4]) & (state[4] = state[8])) {
+            return state[0];
+        }
+        if ((state[2] > 0) & (state[2] = state[4]) & (state[4] = state[6])) {
+            return state[2];
+        }
+
+        // 检查是否平局
+        let i = 0;
+        while (i < 9) {
+            if (state[i] = 0) {
+                return 0; // 游戏继续
+            }
+            let i = i + 1;
+        }
+
+        return 3; // 平局
+    }
+
+    // 检查棋盘是否已满
+    method boolean isFull() {
+        var int i;
+        let i = 0;
+        while (i < 9) {
+            if (state[i] = 0) {
+                return false;
+            }
+            let i = i + 1;
+        }
+        return true;
+    }
+
+    method int getPosX()
+    {
+        return pos_x;
+    }
+    method int getPosY()
+    {
+        return pos_y;
+    }
+}

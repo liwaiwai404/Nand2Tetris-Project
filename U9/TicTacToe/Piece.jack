@@ -1,0 +1,31 @@
+class Piece {
+    field int type;      // 1=X, 2=O
+    field int row;
+    field int col;
+    field Board board;
+
+    constructor Piece new(int t, int r, int c, Board b) {
+        let type = t;
+        let row = r;
+        let col = c;
+        let board = b;
+        return this;
+    }
+
+    method void draw() {
+        var int cellX, cellY, size;
+        let size = 50;
+        let cellX = board.getPosX() + 15 + (col * 65);
+        let cellY = board.getPosY() + 15 + (row * 65);
+
+        if (type = 1) {
+            // 画 X
+            do Screen.drawLine(cellX, cellY, cellX + size, cellY + size);
+            do Screen.drawLine(cellX + size, cellY, cellX, cellY + size);
+        } else {
+            // 画 O
+            do Screen.drawCircle(cellX + (size / 2), cellY + (size / 2), size / 2);
+        }
+        return;
+    }
+}
